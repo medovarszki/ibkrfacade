@@ -481,7 +481,7 @@ Codes common to every endpoint: 400 `BAD_REQUEST` / `VALIDATION_FAILED` (invalid
 | POST | `/order` | Place an order (**write token**) |
 | GET | `/orders`, `/orders?client_order_id=`, `/orders/active`, `/orders/{orderId}` | Order status, filled quantity, average fill price, commission, executions |
 | DELETE | `/orders/{orderId}` | Cancel an order (**write token**) |
-| GET | `/news/providers`, `/news/{conid}?providers=BRFG%2BDJNL&limit=20&start=&end=`, `/news/article/{provider}/{articleId}` | News providers, headlines (`limit` 1-300, every provider by default; encode the `+` between the provider codes as `%2B`), article text |
+| GET | `/news/providers`, `/news/{conid}?providers=BRFG+DJNL&limit=20&start=&end=`, `/news/article/{provider}/{articleId}` | News providers, headlines (`limit` 1-300, every provider by default; the provider codes are separated by `+`, `,` or a space), article text |
 | GET | `/actuator/health`, `/actuator/info` | Health including the TWS connection (`tws`) and Redis, always public |
 
 ### Prices

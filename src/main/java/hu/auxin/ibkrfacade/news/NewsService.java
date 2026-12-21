@@ -7,6 +7,7 @@ import hu.auxin.ibkrfacade.web.ApiException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -18,7 +19,13 @@ import java.util.stream.Collectors;
 @Service
 public class NewsService {
 
-    private static final Pattern PROVIDER_CODES = Pattern.compile("[A-Za-z0-9_]+(\\+[A-Za-z0-9_]+)*");
+    private static final Pattern PROVIDER_CODE = Pattern.compile("[A-Za-z0-9_]+");
+
+    /**
+     * TWS expects the codes separated by '+'. An unencoded '+' in a query string arrives as a space (form
+     * encoding), so spaces and commas are accepted as separators too.
+     */
+    private static final Pattern PROVIDER_SEPARATORS = Pattern.compile("[+,\\s]+");
 
     /**
      * TWS prefixes the headlines with metadata, eg. "{A:800015:L:en:K:n/a:C:0.97}Apple beats"
@@ -46,7 +53,7 @@ public class NewsService {
     }
 
     /**
-     * @param providerCodes provider codes separated by '+', or null for every available provider
+     * @param providerCodes provider codes separated by '+', ',' or whitespace, or null for every available provider
      * @param limit         number of headlines, 1-300
      */
     public List<NewsHeadline> getHeadlines(int conid, String providerCodes, int limit, String start, String end) {
@@ -59,12 +66,28 @@ public class NewsService {
             if (providers.isEmpty()) {
                 throw ApiException.notFound("NO_NEWS_PROVIDER", "No news provider is available for the account");
             }
-        } else if (!PROVIDER_CODES.matcher(providers).matches()) {
-            throw ApiException.badRequest("INVALID_PROVIDERS", "providers must be codes separated by '+', eg. BRFG+DJNL");
+        } else {
+            providers = normalizeProviders(providers);
         }
         String providerList = providers;
         return requestRegistry.call(id -> connection.client().reqHistoricalNews(id, conid, providerList,
                 start == null ? "" : start, end == null ? "" : end, limit, null));
+    }
+
+    /**
+     * The provider codes in the form TWS expects, eg. "BRFG DJNL" or "BRFG,DJNL" -> "BRFG+DJNL"
+     *
+     * @throws ApiException 400 INVALID_PROVIDERS if a code contains anything else than letters, digits and '_'
+     */
+    static String normalizeProviders(String providerCodes) {
+        List<String> codes = Arrays.stream(PROVIDER_SEPARATORS.split(providerCodes.trim()))
+                .filter(code -> !code.isEmpty())
+                .toList();
+        if (codes.isEmpty() || !codes.stream().allMatch(code -> PROVIDER_CODE.matcher(code).matches())) {
+            throw ApiException.badRequest("INVALID_PROVIDERS",
+                    "providers must be codes separated by '+', ',' or a space, eg. BRFG+DJNL");
+        }
+        return String.join("+", codes);
     }
 
     public NewsArticle getArticle(String providerCode, String articleId) {

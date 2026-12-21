@@ -35,7 +35,7 @@ public class NewsController {
     @GetMapping("/news/{conid}")
     List<NewsHeadline> getHeadlines(
             @PathVariable int conid,
-            @Parameter(description = "Provider codes separated by '+', defaults to every available provider", example = "BRFG+DJNL") @RequestParam(required = false) String providers,
+            @Parameter(description = "Provider codes separated by '+', ',' or a space, defaults to every available provider", example = "BRFG+DJNL") @RequestParam(required = false) String providers,
             @Parameter(description = "Number of headlines (1-300)") @RequestParam(defaultValue = "20") int limit,
             @Parameter(description = "Start time (yyyy-MM-dd HH:mm:ss.0, UTC)") @RequestParam(required = false) String start,
             @Parameter(description = "End time (yyyy-MM-dd HH:mm:ss.0, UTC)") @RequestParam(required = false) String end) {

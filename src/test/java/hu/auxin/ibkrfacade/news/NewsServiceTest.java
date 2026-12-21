@@ -5,8 +5,11 @@ import com.ib.client.NewsProvider;
 import hu.auxin.ibkrfacade.tws.TwsConnection;
 import hu.auxin.ibkrfacade.tws.TwsException;
 import hu.auxin.ibkrfacade.tws.TwsRequestRegistry;
+import hu.auxin.ibkrfacade.web.ApiException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Duration;
 import java.util.List;
@@ -18,6 +21,8 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class NewsServiceTest {
@@ -50,6 +55,29 @@ class NewsServiceTest {
 
         assertThat(headlines).containsExactly(new NewsHeadline("2026-10-14 13:30:00.0", "BRFG", "BRFG$1", "Apple beats"));
         assertThat(service.getProviders()).extracting(NewsProviderDto::providerCode).containsExactly("BRFG", "DJNL");
+    }
+
+    /**
+     * "BRFG+DJNL" in a query string arrives as "BRFG DJNL": an unencoded '+' is decoded to a space
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"BRFG+DJNL", "BRFG DJNL", "BRFG,DJNL", " BRFG , DJNL "})
+    void providerSeparators(String providers) {
+        doAnswer(invocation -> {
+            service.onHistoricalNewsEnd(invocation.getArgument(0));
+            return null;
+        }).when(client).reqHistoricalNews(anyInt(), eq(265598), eq("BRFG+DJNL"), eq(""), eq(""), eq(5), any());
+
+        assertThat(service.getHeadlines(265598, providers, 5, null, null)).isEmpty();
+        verify(client).reqHistoricalNews(anyInt(), eq(265598), eq("BRFG+DJNL"), eq(""), eq(""), eq(5), any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"BRFG;DJNL", "+", "BRFG+DJ-NL"})
+    void invalidProviders(String providers) {
+        assertThatThrownBy(() -> service.getHeadlines(265598, providers, 5, null, null))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getCode()).isEqualTo("INVALID_PROVIDERS"));
+        verify(client, never()).reqHistoricalNews(anyInt(), anyInt(), any(), any(), any(), anyInt(), any());
     }
 
     @Test

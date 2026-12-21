@@ -497,8 +497,8 @@ paths:
           format: int32
       - name: providers
         in: query
-        description: "Provider codes separated by '+', defaults to every available\
-          \ provider"
+        description: "Provider codes separated by '+', ',' or a space, defaults to\
+          \ every available provider"
         required: false
         schema:
           type: string
