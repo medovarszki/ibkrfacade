@@ -8,8 +8,8 @@ analysis (Redis TimeSeries) or a trading bot framework. It's based on Spring Boo
 It is designed to be the broker layer of an agent based system: an internal service, reachable only on a private
 Docker network, in front of a containerized IB Gateway (paper account by default).
 
-A short presentation (in Hungarian) about the goal, the architecture and the usage of the project:
-[IBKR Facade – bemutató](https://claude.ai/artifact/1iDAMCEKckXBbJvAV9rJk7).
+A short presentation about the goal, the architecture and the usage of the project:
+[IBKR Facade – presentation](https://claude.ai/artifact/1iDAMCEKckXBbJvAV9rJk7).
 
 **In this project you'll find:**
 
