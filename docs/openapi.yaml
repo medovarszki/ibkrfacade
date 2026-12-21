@@ -116,7 +116,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/OrderResponse"
         "503":
-          description: "TWS_NOT_CONNECTED, ACCOUNT_MODE_UNKNOWN, IDEMPOTENCY_STORE_UNAVAILABLE"
+          description: "TWS_NOT_CONNECTED, TWS_NO_CONNECTIVITY, ACCOUNT_MODE_UNKNOWN, IDEMPOTENCY_STORE_UNAVAILABLE"
           content:
             '*/*':
               schema:

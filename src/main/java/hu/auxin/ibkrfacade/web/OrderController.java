@@ -44,7 +44,7 @@ public class OrderController {
     @ApiResponse(responseCode = "404", description = "CONTRACT_NOT_FOUND")
     @ApiResponse(responseCode = "409", description = "CLIENT_ORDER_ID_REUSED")
     @ApiResponse(responseCode = "422", description = "MARKET_DATA_UNAVAILABLE")
-    @ApiResponse(responseCode = "503", description = "TWS_NOT_CONNECTED, ACCOUNT_MODE_UNKNOWN, IDEMPOTENCY_STORE_UNAVAILABLE")
+    @ApiResponse(responseCode = "503", description = "TWS_NOT_CONNECTED, TWS_NO_CONNECTIVITY, ACCOUNT_MODE_UNKNOWN, IDEMPOTENCY_STORE_UNAVAILABLE")
     @PostMapping("/order")
     ResponseEntity<OrderResponse> placeOrder(@Valid @RequestBody PlaceOrderRequest request) {
         OrderResult result = orderService.place(request);
